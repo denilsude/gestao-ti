@@ -2,7 +2,6 @@
 
 Este projeto é um sistema de gestão de equipamentos de TI que permite o registro e controle de entrada e saída de diversos tipos de equipamentos, como CPUs, monitores, teclados, mouses, notebooks, impressoras e componentes. Ele é desenvolvido usando PHP, MySQL, HTML, CSS e JavaScript.
 
-![Gestão de Inventário de TI](https://github.com/LeviLucena/Gestao-de-Inventario-de-TI/assets/34045910/07bc0c5a-a4b7-4e61-9ef1-7f6d9601f5d0)
 
 ## Funcionalidades
 
