@@ -1,1 +1,28 @@
 /includes/config.php
+# Ambiente
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+logs/
+
+# Uploads
+uploads/
+assets/uploads/
+
+# Dependências
+vendor/
+
+# Cache
+cache/
+tmp/
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema
+.DS_Store
+Thumbs.db
