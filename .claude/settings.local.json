@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(docker:*)",
+      "Bash(test:*)",
+      "Bash(git -C \"c:/Users/Denilson/Documents/projetos/gestao-ti\" show HEAD:README.md)",
+      "Bash(git -C \"c:/Users/Denilson/Documents/projetos/gestao-ti\" add README.md assets/img/public/)",
+      "Bash(git -C \"c:/Users/Denilson/Documents/projetos/gestao-ti\" status --short)",
+      "Bash(git -C:*)"
+    ]
+  }
+}

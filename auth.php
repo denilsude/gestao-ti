@@ -3,8 +3,8 @@ require_once('includes/load.php');
 
 $req_fields = array('username','password' );
 validate_fields($req_fields);
-$username = remove_junk($_POST['username']);
-$password = remove_junk($_POST['password']);
+$username = remove_junk($_POST['username'] ?? null);
+$password = remove_junk($_POST['password'] ?? null);
 
 if(empty($errors)){
   $user_id = authenticate($username, $password);

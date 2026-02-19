@@ -1,0 +1,17 @@
+.git
+.gitignore
+node_modules
+npm-debug.log
+tests
+.env
+.env.example
+.env.testing
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*
+docker
+*.md
+phpunit.xml
+.phpunit.result.cache

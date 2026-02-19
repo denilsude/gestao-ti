@@ -1,0 +1,74 @@
+services:
+  app:
+    build: ./docker/php
+    container_name: gestao-ti-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./laravel:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: gestao
+      DB_USERNAME: gestao
+      DB_PASSWORD: gestao
+    networks:
+      - gestao-ti-network
+
+  db:
+    image: mysql:8.0
+    container_name: gestao-ti-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gestao
+      MYSQL_USER: gestao
+      MYSQL_PASSWORD: gestao
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "gestao", "-pgestao"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - gestao-ti-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: gestao-ti-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - gestao-ti-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: gestao-ti-pma
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - gestao-ti-network
+
+volumes:
+  db_data:
+
+networks:
+  gestao-ti-network:

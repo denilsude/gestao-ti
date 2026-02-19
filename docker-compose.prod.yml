@@ -1,0 +1,121 @@
+services:
+
+  # ── Application ─────────────────────────────────────────────────────────────
+  app:
+    build:
+      context: ./laravel
+      dockerfile: Dockerfile
+      target: production
+    image: gestao-ti:latest
+    container_name: gestao_ti_app
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${APP_URL}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-gestao}
+      DB_USERNAME: ${DB_USERNAME:-gestao}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      SESSION_ENCRYPT: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - gestao_network
+    volumes:
+      - storage_data:/var/www/html/storage/app/public
+
+  # ── Database ─────────────────────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: gestao_ti_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-gestao}
+      MYSQL_USER: ${DB_USERNAME:-gestao}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - gestao_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: gestao_ti_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    volumes:
+      - redis_data:/data
+    networks:
+      - gestao_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Queue Worker ─────────────────────────────────────────────────────────────
+  queue:
+    image: gestao-ti:latest
+    container_name: gestao_ti_queue
+    restart: unless-stopped
+    command: php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
+    environment:
+      APP_ENV: production
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE:-gestao}
+      DB_USERNAME: ${DB_USERNAME:-gestao}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+    depends_on:
+      - app
+      - db
+      - redis
+    networks:
+      - gestao_network
+
+  # ── Scheduler ────────────────────────────────────────────────────────────────
+  scheduler:
+    image: gestao-ti:latest
+    container_name: gestao_ti_scheduler
+    restart: unless-stopped
+    command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
+    environment:
+      APP_ENV: production
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE:-gestao}
+      DB_USERNAME: ${DB_USERNAME:-gestao}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+    depends_on:
+      - app
+      - db
+    networks:
+      - gestao_network
+
+networks:
+  gestao_network:
+    driver: bridge
+
+volumes:
+  db_data:
+  redis_data:
+  storage_data:

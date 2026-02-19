@@ -32,8 +32,8 @@ function first_character($str){
 function validate_fields($var){
   global $errors;
   foreach ($var as $field) {
-    $val = remove_junk($_POST[$field]);
-    if(isset($val) && empty($val)){
+    $val = remove_junk($_POST[$field] ?? null);
+    if($val === null || $val === ''){
       $errors = "Há campos importantes que não podem ficar vazios.";
       return $errors;
     }

@@ -16,13 +16,13 @@ class MySqli_DB {
 public function db_connect()
 {
   $this->con = mysqli_connect(DB_HOST,DB_USER,DB_PASS);
-  $this->con->set_charset("utf8");
   
   if(!$this->con)
          {
            //die(" Falha ao conectar com o banco de dados:". mysqli_connect_error());
            die(" Falha ao conectar com o banco de dados.");
          } else {
+           $this->con->set_charset("utf8");
            $select_db = $this->con->select_db(DB_NAME);
              if(!$select_db)
              {
