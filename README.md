@@ -1,38 +1,115 @@
-# Gestão de Equipamentos de TI
+# Iventa — Sistema de Gestão de Inventário de TI
 
-Este projeto é um sistema de gestão de equipamentos de TI que permite o registro e controle de entrada e saída de diversos tipos de equipamentos, como CPUs, monitores, teclados, mouses, notebooks, impressoras e componentes. Ele é desenvolvido usando PHP, MySQL, HTML, CSS e JavaScript.
+Sistema web desenvolvido para gerenciar o patrimônio de TI de organizações: equipamentos, transferências entre departamentos, manutenções e usuários, com controle de acesso por perfil.
 
+---
+
+## Tecnologias
+
+- **Backend:** PHP 8.2 · Laravel 10
+- **Banco de dados:** MySQL 8.0
+- **Cache / Sessões / Filas:** Redis 7
+- **Frontend:** Bootstrap 5 · DataTables · SweetAlert2
+- **Infraestrutura:** Docker · Docker Compose · Apache
+- **Arquitetura:** Domain-Driven Design (DDD) com Repository Pattern e Service Layer
+
+---
 
 ## Funcionalidades
 
-- Registro de entrada de equipamentos, incluindo marca, modelo, série, tipo, layout, preço e observação.
-- Registro de saída de equipamentos, com opção de selecionar o equipamento a ser retirado da entrada disponível.
-- Armazenamento dos dados em um banco de dados MySQL.
-- Exibição dos equipamentos registrados em tabelas separadas para entrada e saída, permitindo fácil visualização e filtragem.
-- Possibilidade de edição e exclusão de registros existentes.
-- Interface responsiva e amigável, permitindo o acesso através de diferentes dispositivos.
+- Dashboard com KPIs em tempo real e gráficos por situação e departamento
+- Cadastro e gestão completa de equipamentos (CRUD com filtros e busca)
+- Controle de localização via histórico de transferências entre setores
+- Registro e acompanhamento de manutenções
+- Gestão de usuários com dois perfis: **Administrador** e **Operacional**
+- Gestão de departamentos da organização
+- Controle de acesso por middleware de perfil
+- API REST com autenticação via Laravel Sanctum
 
-## Requisitos
+---
 
-- Servidor web com suporte a PHP e MySQL.
-- Banco de dados MySQL para armazenar os dados dos equipamentos.
-- Bibliotecas e frameworks utilizados: Bootstrap, DataTables.
+## Telas do sistema
 
-## Instruções de Instalação
+### Dashboard
+Visão geral do patrimônio com indicadores de total de equipamentos, operacionais, em manutenção e inativos, além de gráficos por situação e por departamento.
 
-- Clone o repositório para o seu ambiente local.
-- Importe o arquivo SQL fornecido para criar o banco de dados e as tabelas necessárias.
-- Configure as informações de conexão com o banco de dados no arquivo de configuração.
-- Configure o servidor web para apontar para o diretório do projeto.
-- Acesse a aplicação através do navegador web.
+![Dashboard](assets/img/public/tela_inicial.png)
 
-## Contribuições
+---
 
-Contribuições são bem-vindas! Se você tiver ideias de melhorias, correções de bugs ou novas funcionalidades, sinta-se à vontade para abrir uma nova issue ou enviar um pull request.
-Licença
+### Equipamentos
+Listagem completa do patrimônio com filtros por situação e setor, busca por tombamento/especificação, e ações de edição e exclusão.
 
-Este projeto é licenciado sob a licença MIT. Você é livre para usar, modificar e distribuir o código conforme necessário.
+![Equipamentos](assets/img/public/equipamentos.png)
 
-Espero que isso ajude a descrever seu projeto de Gestão de Equipamentos de TI para o GitHub. Boa sorte com o seu projeto!
+---
 
-## Autor: [![Linkedin Badge](https://img.shields.io/badge/-LinkedIn-blue?style=flat-square&logo=Linkedin&logoColor=white&link=https://www.linkedin.com/in/denilsonso/)](https://www.linkedin.com/in/denilsonso//)
+### Usuários
+Gerenciamento de usuários do sistema com controle de perfil (Administrador / Operacional), vínculo a departamentos e status de conta.
+
+![Usuários](assets/img/public/usuarios.png)
+
+---
+
+### Departamentos
+Cadastro dos setores da organização com descrição, localização e status, utilizados para classificar equipamentos e usuários.
+
+![Departamentos](assets/img/public/departamentos.png)
+
+---
+
+## Como executar localmente
+
+**Pré-requisitos:** Docker e Docker Compose instalados.
+
+```bash
+# Clone o repositório
+git clone https://github.com/denilsude/gestao-ti.git
+cd gestao-ti
+
+# Suba os containers
+docker compose up -d
+
+# Acesse o sistema em http://localhost:8080
+```
+
+Credenciais padrão (seed de desenvolvimento):
+
+| Perfil | E-mail | Senha |
+|--------|--------|-------|
+| Administrador | admin@gestao-ti.local | password |
+| Operacional | operacional@gestao-ti.local | password |
+
+---
+
+## Estrutura do projeto
+
+```
+laravel/
+├── app/
+│   ├── Domain/          # Entidades e interfaces de repositório (DDD)
+│   ├── Infrastructure/  # Implementações Eloquent dos repositórios
+│   ├── Services/        # Camada de serviço com regras de negócio
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Api/     # Controllers da API REST
+│   │   │   └── Web/     # Controllers das views Blade
+│   │   └── Resources/   # API Resources para serialização
+│   └── Models/
+├── resources/views/     # Templates Blade
+docker/
+├── php/
+│   ├── Dockerfile
+│   └── entrypoint.sh
+docker-compose.yml       # Ambiente de desenvolvimento
+docker-compose.prod.yml  # Ambiente de produção
+```
+
+---
+
+## Autor
+
+**Denilson Oliveira da Silva**
+
+[![LinkedIn](https://img.shields.io/badge/-LinkedIn-blue?style=flat-square&logo=Linkedin&logoColor=white)](https://www.linkedin.com/in/denilsonso/)
+[![GitHub](https://img.shields.io/badge/-GitHub-181717?style=flat-square&logo=github)](https://github.com/denilsude)
